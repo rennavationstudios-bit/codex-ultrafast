@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+ultrafast-runs/
+*.sqlite*
+*.lock
+*.log
+work/
+reports/
+own-api-consent.json

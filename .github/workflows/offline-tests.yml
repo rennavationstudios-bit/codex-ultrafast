@@ -1,0 +1,24 @@
+name: Offline tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install pinned SDK for serialization contract
+        run: python -m pip install -r skills/ultrafast/requirements.txt
+      - name: Offline tests (socket network disabled; no API credentials)
+        run: python run_tests.py
+      - name: Installer dry run
+        run: python install.py --dry-run --dest runner-temp-skills/ultrafast

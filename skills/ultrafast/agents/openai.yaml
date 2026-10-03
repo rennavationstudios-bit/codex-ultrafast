@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ultrafast Coding"
+  short_description: "Full coding with verified Astra Ultrafast API"
+  default_prompt: "Use $ultrafast to implement and verify this coding task completely."
+policy:
+  allow_implicit_invocation: false
