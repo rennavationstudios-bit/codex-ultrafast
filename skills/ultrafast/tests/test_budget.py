@@ -2,10 +2,12 @@ import json
 import pathlib
 import sys
 import unittest
+from datetime import date, timedelta
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 import budget
+import pricing
 from session import CodingSession, Failure
 from transport import ResponsesClient
 import test_session as support
@@ -28,6 +30,24 @@ class CountClient(QueueClient):
 
 class BudgetTests(unittest.TestCase):
     setUp = support.SessionTests.setUp
+
+    def test_price_snapshot_freshness_boundaries(self):
+        snapshot = date.fromisoformat(pricing.PRICE_DATE)
+        for age, expected in [(-1, False), (0, True), (30, True), (31, False)]:
+            with self.subTest(age=age), patch('pricing.date', wraps=date) as clock:
+                clock.today.return_value = snapshot + timedelta(days=age)
+                self.assertEqual(pricing.fresh(), expected)
+
+    def test_stale_capped_run_makes_no_provider_calls(self):
+        client = CountClient([response(1)])
+        snapshot = date.fromisoformat(pricing.PRICE_DATE)
+        with patch('pricing.date', wraps=date) as clock:
+            clock.today.return_value = snapshot + timedelta(days=31)
+            result = CodingSession('stale-price', client).start(
+                self.root, 'task', explicit=True, budget_usd='5')
+        self.assertEqual(result['status'], 'budget_paused')
+        self.assertIn('Refresh the official Ultrafast price table', result['error'])
+        self.assertFalse(client.counted or client.payloads)
 
     def test_missing_budget_stops_before_any_provider_call(self):
         c = CountClient([response(1)])
@@ -145,9 +165,15 @@ class BudgetTests(unittest.TestCase):
         task = {'root': str(self.root), 'task': 'original task', 'budget_usd': '5'}
         with self.assertRaises(Failure):
             s.start(self.root, task['task'], explicit=True, budget_usd='5')
-        # Reproduce the shipped old helper state, which predates version markers.
         old = s._read()
         old.pop('accounting_version')
+        s._save(old)
+        # A modern price snapshot cannot qualify for a historical reservation release.
+        with self.assertRaisesRegex(Failure, 'Original budget or reservation mismatch'):
+            s.recover_rejected_start(task, explicit=True)
+        self.assertEqual(s._read(), old)
+        old['budget']['price_date'] = '2026-10-03'
+        old['budget']['reservation']['price_date'] = '2026-10-03'
         s._save(old)
         with self.assertRaises(Failure):
             s.recover_rejected_start(task)

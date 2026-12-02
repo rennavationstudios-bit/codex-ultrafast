@@ -1,7 +1,7 @@
 """One verified Astra Ultrafast price definition; integer nanodollars/token."""
 from datetime import date
 
-PRICE_DATE = '2026-10-03'
+PRICE_DATE = '2026-12-02'
 PRICE_SOURCE = 'https://developers.openai.com/api/docs/pricing?latest-pricing=ultrafast'
 LONG_CONTEXT = 272_000
 MAX_OUTPUT = 128_000

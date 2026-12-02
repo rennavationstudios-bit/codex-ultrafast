@@ -5,12 +5,14 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from datetime import date
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 from session import CodingSession, Failure
 from ultrafast import serve
 from transport import MODEL, TIER
+import pricing
 
 
 def reply(number, calls=(), report='done', opaque=None):
@@ -40,6 +42,10 @@ class ContextClient:
 
 class WebsocketSessionTests(unittest.TestCase):
     def setUp(self):
+        clock = patch('pricing.date', wraps=date)
+        mock_date = clock.start()
+        mock_date.today.return_value = date.fromisoformat(pricing.PRICE_DATE)
+        self.addCleanup(clock.stop)
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.home = pathlib.Path(self.temp.name) / 'home'; self.root = pathlib.Path(self.temp.name) / 'repo'; self.root.mkdir()
         self.env = patch.dict(os.environ, {'CODEX_HOME': str(self.home)}); self.env.start(); self.addCleanup(self.env.stop)
