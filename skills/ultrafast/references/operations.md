@@ -107,8 +107,10 @@ Known usage settles reservations; unresolved usage holds them. A later success
 cannot erase an earlier uncertain charge. Usage exceeding its reservation blocks
 further generation pending reconciliation.
 
-Verified October 3, 2026, per million tokens: short input/cache read/cache write/
-output $60/$6/$75/$300; above 272,000 input tokens $120/$12/$150/$450. Missing
+Verified December 2, 2026 against the [Ultrafast pricing table](https://developers.openai.com/api/docs/pricing?latest-pricing=ultrafast).
+For up to 272,000 input tokens, input, cache reads, default 30-minute cache writes,
+and output cost $60, $6, $75, and $300 per million tokens, respectively.
+Above that threshold the rates are $120, $12, $150, and $450. Missing
 cache-write details are conservatively priced as writes. Tables expire after
 30 days. Refresh the dated table from the official pricing source before it expires;
 verify every rate and threshold, update PRICE_DATE, and rerun offline budget tests.

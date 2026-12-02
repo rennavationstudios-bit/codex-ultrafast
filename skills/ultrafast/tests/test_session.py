@@ -4,12 +4,14 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from datetime import date
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 from session import CodingSession, Failure
 from transport import MODEL, TIER, ResponsesClient, redact, summary
 import budget
+import pricing
 
 
 def response(number, calls=(), report="done", tier=TIER):
@@ -43,6 +45,12 @@ class LegacyHttpClient(QueueClient):
 
 class SessionTests(unittest.TestCase):
     def setUp(self):
+        # Most session tests exercise accounting, not the price-age boundary.
+        # Freeze the pricing clock at the snapshot date for those tests.
+        clock = patch('pricing.date', wraps=date)
+        mock_date = clock.start()
+        mock_date.today.return_value = date.fromisoformat(pricing.PRICE_DATE)
+        self.addCleanup(clock.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.home = pathlib.Path(self.temp.name) / "home"

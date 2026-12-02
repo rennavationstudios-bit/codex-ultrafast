@@ -28,7 +28,8 @@ _EFFORTS = ("low", "medium", "high", "xhigh", "max")
 # The released first-request-429 state was written while the published rates
 # carried this date.  The rates are unchanged, but recovery must identify that
 # historical ledger explicitly instead of accepting arbitrary stale pricing.
-_LEGACY_RECOVERY_PRICE_DATES = frozenset(("2026-09-30", budget.PRICE_DATE))
+# Only the price snapshots shipped with the historical first-request 429 state qualify.
+_LEGACY_RECOVERY_PRICE_DATES = frozenset(("2026-09-30", "2026-10-03"))
 
 
 def _tools():
